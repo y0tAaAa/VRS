@@ -13,8 +13,8 @@
 ### Bodovanie
 - (10b) Úlohy na cvičeniach 1-6
 - (10b) Zadanie na cvičeniach 7-8
-- (35b) Semestrálne zadanie 9-12
-- (45b) Skúška
+- (30b) Semestrálne zadanie 9-12
+- (50b) Skúška (min. 20b)
 
 Zadania odovzdajte **bez binariek** vo formáte zip/rar/tar do AIS do miesta odovzdania a potom zadania budú prezentované cvičiacemu na konci daných cvičení.
 

@@ -1,0 +1,6 @@
+# STM32CubeIDE build output (binaries - must NOT be submitted)
+/Debug/
+/Release/
+
+# CubeIDE / Eclipse local workspace settings
+.settings/stm32cubeide.project.prefs

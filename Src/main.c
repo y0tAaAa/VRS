@@ -47,12 +47,36 @@ int main(void)
 
   /* Enable clock for GPIO port A*/
 
-	//type your code for GPIOA clock enable here:
+	//RCC AHBENR register, set IOPAEN bit (17)
+	RCC_AHBENR_REG |= RCC_AHBENR_IOPAEN;
 
 
   /* GPIOA pin 3 and 4 setup */
 
-	//type your code for GPIOA pins setup here:
+	/* GPIO MODER register */
+	//Set input mode (00) for pin 3 - button
+	GPIOA_MODER_REG &= ~BUTTON_MODER_MASK;
+	//Set general purpose output mode (01) for pin 4 - LED
+	GPIOA_MODER_REG &= ~LED_MODER_MASK;
+	GPIOA_MODER_REG |= LED_MODER_OUTPUT;
+
+	/* GPIO OTYPER register */
+	//Set push-pull output type (0) for pin 4
+	GPIOA_OTYPER_REG &= ~LED_OTYPER_MASK;
+
+	/* GPIO OSPEEDER register */
+	//Set low speed (00) for pin 4
+	GPIOA_OSPEEDER_REG &= ~LED_OSPEEDER_MASK;
+
+	/* GPIO PUPDR register */
+	//Set pull-up (01) for pin 3 - button is wired to GND, idle state must be "1"
+	GPIOA_PUPDR_REG &= ~BUTTON_PUPDR_MASK;
+	GPIOA_PUPDR_REG |= BUTTON_PUPDR_PULLUP;
+	//Set no pull-up, no pull-down (00) for pin 4
+	GPIOA_PUPDR_REG &= ~LED_PUPDR_MASK;
+
+	/* Make sure the LED is off after the startup */
+	LED_OFF;
 
 
   while (1)

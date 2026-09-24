@@ -75,6 +75,12 @@ int main(void)
 	//Set no pull-up, no pull-down (00) for pin 4
 	GPIOA_PUPDR_REG &= ~LED_PUPDR_MASK;
 
+	/* TEMPORARY: on-board LED LD3 on GPIOB pin 3, driven together with PA4 */
+	RCC_AHBENR_REG |= RCC_AHBENR_IOPBEN;
+	GPIOB_MODER_REG &= ~DBG_LED_MODER_MASK;
+	GPIOB_MODER_REG |= DBG_LED_MODER_OUTPUT;
+	GPIOB_OTYPER_REG &= ~DBG_LED_OTYPER_MASK;
+
 	/* Make sure the LED is off after the startup */
 	LED_OFF;
 
@@ -89,6 +95,7 @@ int main(void)
 	  if(edgeDetect((uint8_t)BUTTON_GET_STATE, EDGE_SAMPLES) == RISE)
 	  {
 		  LED_TOGGLE;
+		  DBG_LED_TOGGLE;
 	  }
 
 	  //dt - delay between two samples

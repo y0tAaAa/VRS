@@ -95,4 +95,26 @@ typedef enum
 EDGE_TYPE edgeDetect(uint8_t pin_state, uint8_t samples);
 
 
+/* ---------------------------------------------------------------------------
+ * TEMPORARY DIAGNOSTIC CODE - not a part of the assignment.
+ * The on-board LED LD3 of the NUCLEO-F303K8 is wired to GPIOB pin 3, while the
+ * assignment requires GPIOA pin 4, where nothing is fitted on the board.
+ * Both LEDs are driven together, so the application can be checked
+ * without the breadboard.
+ * -------------------------------------------------------------------------*/
+#define DBG_LED_PIN				3U
+
+#define GPIOB_BASE_ADDR			(uint32_t)(0x48000400U)
+#define GPIOB_MODER_REG			*(volatile uint32_t *)(GPIOB_BASE_ADDR + 0x00U)
+#define GPIOB_OTYPER_REG		*(volatile uint32_t *)(GPIOB_BASE_ADDR + 0x04U)
+#define GPIOB_ODR_REG			*(volatile uint32_t *)(GPIOB_BASE_ADDR + 0x14U)
+
+#define RCC_AHBENR_IOPBEN		(uint32_t)(1U << 18U)
+
+#define DBG_LED_MODER_OUTPUT	(uint32_t)(0x1U << (DBG_LED_PIN * 2U))
+#define DBG_LED_MODER_MASK		(uint32_t)(0x3U << (DBG_LED_PIN * 2U))
+#define DBG_LED_OTYPER_MASK		(uint32_t)(0x1U << DBG_LED_PIN)
+
+#define DBG_LED_TOGGLE			GPIOB_ODR_REG ^= (uint32_t)(1U << DBG_LED_PIN)
+
 #endif /* ASSIGNMENT_H_ */

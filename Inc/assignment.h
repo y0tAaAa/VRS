@@ -65,5 +65,34 @@
 //button is wired between the pin and GND -> pressed button reads as logical "0"
 #define BUTTON_GET_STATE		(!(GPIOA_IDR_REG & (uint32_t)(1U << BUTTON_PIN)))
 
+//LED changes its state: On -> Off, Off -> On
+#define LED_TOGGLE				GPIOA_ODR_REG ^= (uint32_t)(1U << LED_PIN)
+
+
+/* Edge detection - assignment 2 */
+
+//how many identical readings in a row confirm the new pin state
+#define EDGE_SAMPLES			(uint8_t)5U
+//dt - period between two readings of the input pin [ms]
+//EDGE_SAMPLES * SAMPLE_PERIOD_MS = 25 ms, long enough to filter the contact bounce
+#define SAMPLE_PERIOD_MS		(uint32_t)5U
+
+//detected edge of the input signal
+typedef enum
+{
+	NONE = 0,		// no edge was detected
+	RISE = 1,		// rising edge  - "0" changed to "1"
+	FALL = 2		// falling edge - "1" changed to "0"
+}EDGE_TYPE;
+
+/**
+ * @brief  Detects an edge of the input signal with a software debounce.
+ * @param  pin_state  current state of the input pin - "0" or "1"
+ * @param  samples    how many times in a row the new state must be read
+ *                    so that it is taken as an edge
+ * @retval EDGE_TYPE  NONE, RISE or FALL
+ */
+EDGE_TYPE edgeDetect(uint8_t pin_state, uint8_t samples);
+
 
 #endif /* ASSIGNMENT_H_ */

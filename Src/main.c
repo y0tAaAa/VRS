@@ -81,26 +81,84 @@ int main(void)
 
   while (1)
   {
-	  if(BUTTON_GET_STATE)
+	  /*
+	   * The input pin is sampled every SAMPLE_PERIOD_MS.
+	   * LED changes its state only when the rising edge is detected,
+	   * which means at the moment the button is pressed down.
+	   */
+	  if(edgeDetect((uint8_t)BUTTON_GET_STATE, EDGE_SAMPLES) == RISE)
 	  {
-		  // 0.25s delay
-		  LL_mDelay(250);
-		  LED_ON;
-		  // 0.25s delay
-		  LL_mDelay(250);
-		  LED_OFF;
+		  LED_TOGGLE;
 	  }
-	  else
-	  {
-		  // 1s delay
-		  LL_mDelay(1000);
-		  LED_ON;
-		  // 1s delay
-		  LL_mDelay(1000);
-		  LED_OFF;
-	  }
+
+	  //dt - delay between two samples
+	  LL_mDelay(SAMPLE_PERIOD_MS);
   }
 
+}
+
+/**
+ * @brief  Detects an edge of the input signal with a software debounce.
+ *
+ *         The new state of the pin has to be read "samples" times in a row,
+ *         only then it is taken as a valid edge. A single different reading
+ *         (contact bounce) restarts the counting, so a bouncing signal
+ *         like 0,1,1,1,0,1 does not produce an edge.
+ *
+ * @param  pin_state  current state of the input pin - "0" or "1"
+ * @param  samples    how many times in a row the new state must be read
+ * @retval EDGE_TYPE  NONE, RISE or FALL
+ */
+EDGE_TYPE edgeDetect(uint8_t pin_state, uint8_t samples)
+{
+	//state of the pin that was already confirmed by the previous call(s)
+	static uint8_t confirmed_state = 0;
+	//state that is being counted right now
+	static uint8_t candidate_state = 0;
+	//how many times in a row the candidate state was read
+	static uint8_t counter = 0;
+
+	EDGE_TYPE edge = NONE;
+
+	//accept any non-zero value as logical "1"
+	pin_state = (pin_state != 0) ? 1 : 0;
+
+	//at least one reading is always needed
+	if(samples == 0)
+	{
+		samples = 1;
+	}
+
+	if(pin_state == confirmed_state)
+	{
+		//nothing changed on the input, the counting starts from the beginning
+		counter = 0;
+	}
+	else
+	{
+		if(pin_state == candidate_state)
+		{
+			//the same new state as the previous reading -> keep counting
+			counter++;
+		}
+		else
+		{
+			//first reading of the new state
+			candidate_state = pin_state;
+			counter = 1;
+		}
+
+		if(counter >= samples)
+		{
+			//the new state held long enough, the edge is valid
+			edge = (pin_state == 1) ? RISE : FALL;
+
+			confirmed_state = pin_state;
+			counter = 0;
+		}
+	}
+
+	return edge;
 }
 
 /* USER CODE BEGIN 4 */
